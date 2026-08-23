@@ -7,7 +7,7 @@ import functools
 import http.server
 import socketserver
 
-ROOT = '/Users/crosshair/trame'
+ROOT = '/Users/crosshair/Desktop/trame'
 PORT = 4173
 
 
