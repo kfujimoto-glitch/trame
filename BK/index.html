@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRAME — Independent Maison, Paris</title>
+  <meta name="description" content="TRAME is an independent maison in Paris, making clothes to order from cloth we choose ourselves — cut once, worn for a lifetime." />
+  <meta name="theme-color" content="#14161C" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       TRAME — 単一ファイル構成
+       トークン / 適応グリッド / コンポーネント / セクションの順
+       ============================================================ */
+
+    /* --- リセット ------------------------------------------------ */
+    *{ box-sizing:border-box; margin:0; padding:0 }
+    html{ font-size:16px; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale }
+    body{
+      background:var(--page); color:var(--text);
+      font-family:'Schibsted Grotesk', ui-sans-serif, system-ui, 'Helvetica Neue', Arial, sans-serif;
+      overflow-x:hidden;
+    }
+    a{ color:inherit; text-decoration:none }
+    button{ font:inherit; color:inherit; background:none; border:none; cursor:pointer }
+    ul{ list-style:none }
+    img{ display:block; max-width:100% }
+    .sr-only{ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0 }
+    :focus-visible{ outline:2px solid var(--accent); outline-offset:2px }
+
+    /* --- 適応グリッド（rem がビューポートに追従） ------------------ */
+    @media (max-width:1920px){ html{ font-size:0.833333vw } }
+    @media (max-width:1440px){ html{ font-size:1.111111vw } }
+    @media (max-width:1024px){ html{ font-size:1.5625vw } }
+    @media (max-width:640px){  html{ font-size:4.444444vw } }
+
+    /* --- トークン ------------------------------------------------- */
+    :root{
+      /* 面 */
+      --page:#FFFFFF;
+      --fill:#EFEEEA;          /* 磁器：チップ・淡い面 */
+      --fill-2:#E2E0DA;
+      --line:#E1DFD9;          /* ヘアライン */
+      /* 文字 */
+      --text:#16181E;
+      --muted:#7C7F87;
+      --subtle:#ABADB2;
+      /* インク（濃い面：カード・オーバーレイ） */
+      --ink:#14161C;
+      --ink-2:#1C1F27;
+      /* アクセント：ウルトラマリン */
+      --accent:#2438D4;
+      --accent-lo:#4757E0;
+      --accent-hi:#161F86;
+      /* ヒーロー地色（生地Aの中間調に合わせる） */
+      --hero-bg:#C8C3B9;
+      /* 形 */
+      --r-pill:9999px;
+      --r-card:2rem;
+      --r-card-sm:1.25rem;
+      --r-ctrl:0.875rem;
+      --shell:88rem;
+      --watermark:13rem;
+      /* 書体ロール */
+      --display:'Archivo', ui-sans-serif, 'Helvetica Neue', Arial, sans-serif;
+      --body:'Schibsted Grotesk', ui-sans-serif, system-ui, 'Helvetica Neue', Arial, sans-serif;
+      --serif:'Instrument Serif', ui-serif, Georgia, serif;
+      /* イージング */
+      --e-line:cubic-bezier(.215,.61,.355,1);
+      --e-word:cubic-bezier(.165,.84,.44,1);
+      --e-spring:cubic-bezier(.22,1,.36,1);
+    }
+
+    /* 見出しはエクスパンデッドの Archivo で統一 */
+    .display{
+      font-family:var(--display);
+      font-variation-settings:'wdth' 116;
+      letter-spacing:-.025em;
+    }
+    .num{ font-family:var(--display); font-variation-settings:'wdth' 112; font-variant-numeric:tabular-nums }
+    .season{ font-family:var(--serif); font-style:italic; letter-spacing:0 }
+
+    .shell{ width:100%; max-width:var(--shell); margin-inline:auto }
+
+    /* --- 出現アニメーション -------------------------------------- */
+    [data-reveal]{
+      opacity:0;
+      transform:translateY(var(--ry,1rem)) scale(var(--rsc,1));
+      transition:opacity .8s var(--e-spring), transform .8s var(--e-spring);
+      transition-delay:var(--rd,0ms);
+      will-change:opacity, transform;
+    }
+    [data-reveal].is-in{ opacity:var(--ro,1); transform:none }
+
+    /* 行単位のクリップ出現 */
+    .lines .line{ display:block; overflow:hidden; padding-block:.06em; margin-block:-.06em }
+    .lines .line > i{
+      display:block; font-style:inherit;
+      transform:translateY(105%); opacity:0;
+      transition:transform .9s var(--e-line), opacity .9s var(--e-line);
+      transition-delay:var(--ld,0ms);
+    }
+    .lines.is-in .line > i{ transform:none; opacity:1 }
+
+    /* 単語単位の出現 */
+    .words w{
+      display:inline-block;
+      transform:translateY(1.5rem); opacity:0;
+      transition:transform .7s var(--e-word), opacity .7s var(--e-word);
+    }
+    .words.is-in w{ transform:none; opacity:1 }
+
+    /* --- 共通パーツ ---------------------------------------------- */
+    .eyebrow{ display:inline-flex; align-items:center; gap:.5rem; font-size:.875rem; font-weight:500; color:rgba(22,24,30,.7) }
+    .eyebrow::before{ content:''; width:.375rem; height:.375rem; border-radius:var(--r-pill); background:rgba(22,24,30,.5) }
+    .eyebrow--light{ color:rgba(255,255,255,.7) }
+    .eyebrow--light::before{ background:rgba(255,255,255,.6) }
+    .eyebrow--boxed{ border:1px solid var(--line); border-radius:var(--r-pill); padding:.375rem 1rem }
+    .eyebrow--accent::before{ background:var(--accent) }
+
+    .pill{ display:inline-block; text-align:left; -webkit-tap-highlight-color:transparent }
+    .pill__in{
+      display:inline-flex; align-items:center; gap:.75rem;
+      border-radius:var(--r-pill); font-size:.875rem; font-weight:500;
+      padding:.875rem 1.75rem; white-space:nowrap;
+    }
+    .pill--arrow .pill__in{ padding:.375rem .375rem .375rem 1.5rem }
+    .pill--dark .pill__in{ background:var(--ink); color:#fff }
+    .pill--light .pill__in{ background:var(--fill); color:var(--text) }
+    .pill--outline .pill__in{ border:1px solid var(--line); background:transparent; color:var(--text) }
+    .pill__badge{
+      width:2.25rem; height:2.25rem; display:grid; place-items:center;
+      border-radius:var(--r-pill); font-size:1rem; flex:none;
+      background:var(--ink); color:#fff;
+    }
+    .pill--dark .pill__badge{ background:#fff; color:var(--ink) }
+
+    .chip{ display:inline-flex; border:1px solid rgba(255,255,255,.25); color:#fff; border-radius:var(--r-pill); padding:.5rem 1rem; font-size:.875rem }
+
+    .alink{ display:inline-flex }
+    .alink > span{ display:inline-block; opacity:.65 }
+
+    .icon{ width:1em; height:1em; display:block; flex:none }
+
+    /* 織り目テクスチャ（インク面に敷く） */
+    .weave{
+      position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(255,255,255,.055) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(0deg,  rgba(255,255,255,.035) 0 1px, transparent 1px 5px);
+      opacity:.9;
+    }
+
+    /* --- スキップリンク ------------------------------------------ */
+    .skip{ position:fixed; left:-999px; top:1rem; z-index:200 }
+    .skip:focus{
+      left:1rem; border-radius:var(--r-ctrl); background:var(--ink);
+      padding:.5rem 1rem; font-size:.875rem; color:#fff;
+    }
+
+    /* ============================================================
+       ローダー
+       ============================================================ */
+    .loader{
+      position:fixed; inset:0; z-index:120;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2rem;
+      background:var(--ink); color:#fff;
+      border-radius:0 0 var(--r-card) var(--r-card);
+      transform:translateY(0);
+      transition:transform .78s var(--e-spring);
+    }
+    .loader.is-out{ transform:translateY(-100%) }
+    .loader__center{
+      display:flex; flex-direction:column; align-items:center; gap:1.25rem; text-align:center;
+      transition:opacity .55s var(--e-spring), transform .55s var(--e-spring);
+    }
+    .loader.is-out .loader__center{ opacity:0; transform:translateY(-.75rem) }
+    .loader__brand{ display:flex; align-items:center; gap:.625rem; font-size:1.875rem; font-weight:600; font-variation-settings:'wdth' 118; letter-spacing:.02em }
+    .loader__brand .icon{ font-size:1.5rem; color:var(--accent-lo) }
+    .loader__tag{ max-width:24ch; font-size:.875rem; color:rgba(255,255,255,.55) }
+    .loader__prog{ width:min(22rem,72vw); display:flex; flex-direction:column; gap:.75rem }
+    .loader__track{ height:1px; background:rgba(255,255,255,.15); overflow:hidden }
+    .loader__fill{ height:100%; width:0%; background:var(--accent-lo); transition:width .1s ease-out }
+    .loader__meta{
+      display:flex; justify-content:space-between;
+      font-size:.75rem; font-weight:500; text-transform:uppercase; letter-spacing:.05em;
+      color:rgba(255,255,255,.45);
+    }
+    .loader__count{ color:rgba(255,255,255,.8); font-variant-numeric:tabular-nums }
+    @media (max-width:640px){ .loader__brand{ font-size:1.5rem } }
+
+    /* ============================================================
+       ヘッダー
+       ============================================================ */
+    .hdr{ position:absolute; inset-inline:0; top:0; z-index:50 }
+    .hdr__in{ display:flex; align-items:center; justify-content:space-between; gap:1.5rem; padding:1.25rem }
+    @media (min-width:640px){ .hdr__in{ padding:1.5rem 2rem } }
+
+    .brand{ display:flex; align-items:center; gap:.5rem; font-size:1.125rem; font-weight:600; letter-spacing:.04em; font-family:var(--display); font-variation-settings:'wdth' 118 }
+    .brand .icon{ font-size:1.25rem; color:var(--accent) }
+
+    .hdr__nav{ display:none }
+    @media (min-width:1024px){ .hdr__nav{ display:flex } }
+    .hdr__nav ul{ display:flex; align-items:center; gap:2rem; font-size:.875rem; font-weight:500 }
+    .hdr__nav button{ display:inline-flex; align-items:center; gap:.25rem }
+    .hdr__nav .caret{ font-size:.75rem; opacity:.6 }
+
+    .hdr__right{ display:flex; align-items:center; gap:.75rem }
+    .clock{
+      display:none; align-items:center; gap:.75rem;
+      border:1px solid rgba(225,223,217,.8); background:rgba(255,255,255,.4);
+      -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+      border-radius:var(--r-ctrl); padding:.5rem .75rem;
+      font-size:.75rem; color:rgba(22,24,30,.7);
+    }
+    @media (min-width:768px){ .clock{ display:flex } }
+    .clock__label{ color:rgba(22,24,30,.45) }
+    .clock__time{ min-width:3rem; font-variant-numeric:tabular-nums; font-weight:500; color:var(--text) }
+    .clock__sep{ color:rgba(22,24,30,.3) }
+    .clock__date{ font-weight:500 }
+
+    .menuBtn{
+      border:1px solid rgba(225,223,217,.8); background:rgba(255,255,255,.4);
+      -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+      border-radius:var(--r-ctrl); transition:background .25s ease;
+    }
+    .menuBtn:hover{ background:rgba(255,255,255,.7) }
+    .menuBtn span{
+      display:flex; align-items:center; gap:.5rem;
+      padding:.5rem 1rem; font-size:.75rem; font-weight:500; text-transform:uppercase; letter-spacing:.05em;
+    }
+    .menuBtn .icon{ font-size:.875rem }
+    @media (max-width:640px){ .menuBtn .lbl{ display:none } }
+
+    /* ============================================================
+       ヒーロー
+       ============================================================ */
+    .hero{ position:relative; isolation:isolate; overflow:hidden; border-radius:0 0 var(--r-card) var(--r-card); background:var(--hero-bg) }
+    .hero__media{ position:absolute; inset:0; z-index:0 }
+    .hero__media img,
+    .hero__media canvas{ position:absolute; inset:0; width:100%; height:100% }
+    .hero__media img{ object-fit:cover }
+    .hero__media canvas{ pointer-events:none }
+    .hero__veil{
+      position:absolute; inset:0; z-index:1; pointer-events:none;
+      background:
+        radial-gradient(78% 92% at 0% 52%, rgba(255,255,255,.56), rgba(255,255,255,0) 56%),
+        linear-gradient(to bottom, rgba(255,255,255,.40), rgba(255,255,255,0) 30%, rgba(255,255,255,0) 64%, rgba(255,255,255,.46));
+    }
+    .hero__mark{
+      pointer-events:none; position:absolute; inset-inline:0; bottom:7rem; z-index:1;
+      text-align:center; user-select:none;
+      font-family:var(--display); font-variation-settings:'wdth' 118;
+      font-weight:700; line-height:1; font-size:min(var(--watermark), 15vw);
+      letter-spacing:.02em; color:rgba(255,255,255,.4);
+      display:none;
+    }
+    @media (min-width:1024px){ .hero__mark{ display:block } }
+    .hero__grid{
+      position:relative; z-index:20;
+      display:flex; flex-direction:column; gap:2rem;
+      padding:7rem 1.25rem 5rem;
+    }
+    @media (min-width:640px){ .hero__grid{ padding-inline:2rem } }
+    @media (min-width:1024px){
+      .hero__grid{
+        display:grid; min-height:100lvh; grid-template-columns:repeat(12,1fr);
+        gap:2.5rem; padding:9rem 2rem 7rem; align-content:center;
+      }
+    }
+    .hero__left{ display:flex; flex-direction:column; gap:1.75rem }
+    @media (min-width:1024px){ .hero__left{ grid-column:span 7 } }
+    .hero__h1{ max-width:14ch; font-size:2.25rem; font-weight:700; line-height:.94 }
+    @media (min-width:640px){ .hero__h1{ font-size:3rem } }
+    @media (min-width:768px){ .hero__h1{ font-size:3.75rem } }
+
+    .swatches{ display:flex; align-items:center; gap:.75rem }
+    .swatches__row{ display:flex; align-items:center; gap:.375rem }
+    .swatches__row i{ width:1rem; height:1rem; border-radius:var(--r-pill); box-shadow:0 0 0 1px rgba(22,24,30,.14) inset }
+    .swatches__txt{ font-size:.875rem; font-weight:500; color:rgba(22,24,30,.7) }
+
+    .hero__cta{ display:flex; flex-wrap:wrap; gap:.75rem }
+
+    .hero__right{ display:flex; flex-direction:column; align-items:flex-start; gap:2rem }
+    @media (min-width:1024px){ .hero__right{ grid-column:span 5; align-items:flex-end } }
+
+    .hcard{
+      width:100%; max-width:24rem; border-radius:var(--r-card-sm);
+      background:rgba(255,255,255,.7); padding:.5rem;
+      box-shadow:0 1px 2px rgba(22,24,30,.06), 0 0 0 1px rgba(225,223,217,.7);
+      -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    }
+    @media (min-width:1024px){ .hcard{ width:19rem } }
+    .hcard__row{ display:flex; gap:.5rem; cursor:pointer; border-radius:var(--r-ctrl); text-align:left; width:100% }
+    .hcard__tile{
+      aspect-ratio:1; width:6rem; flex:none; display:grid; place-items:center;
+      border-radius:var(--r-ctrl); background:var(--ink); font-size:1.875rem; color:#fff; position:relative; overflow:hidden;
+    }
+    .hcard__tile .icon{ color:var(--accent-lo); position:relative }
+    .hcard__panel{
+      flex:1; min-width:0; border-radius:var(--r-ctrl); background:rgba(239,238,234,.7);
+      padding:.75rem; display:flex; flex-direction:column; justify-content:space-between;
+    }
+    .hcard__slot{ position:relative; min-height:3.25rem; display:block }
+    .hcard__item{ position:absolute; inset:0; transition:opacity .35s ease, transform .35s var(--e-spring) }
+    .hcard__cap{ display:block; font-size:.65rem; font-weight:500; text-transform:uppercase; letter-spacing:.05em; color:rgba(22,24,30,.45) }
+    .hcard__title{ display:block; max-width:8rem; font-size:.875rem; font-weight:500; line-height:1.35; margin-top:.25rem }
+    .hcard__foot{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-top:.5rem }
+    .hcard__dots{ display:flex; align-items:center; gap:.25rem }
+    .hcard__dots i{ height:.25rem; width:.375rem; border-radius:var(--r-pill); background:rgba(22,24,30,.2); transition:all .3s ease }
+    .hcard__dots i.on{ width:1rem; background:rgba(22,24,30,.7) }
+    .hcard__nav{ display:flex; gap:.25rem }
+    .hcard__nav button{
+      width:1.75rem; height:1.75rem; display:grid; place-items:center; border-radius:var(--r-pill);
+      background:#fff; color:rgba(22,24,30,.7); box-shadow:0 0 0 1px var(--line); transition:color .2s ease;
+    }
+    .hcard__nav button:hover{ color:var(--text) }
+    .hcard__nav .rev{ transform:rotate(180deg) }
+
+    .partners{ width:100%; max-width:24rem }
+    @media (min-width:1024px){ .partners{ width:19rem } }
+    .partners__lbl{ margin-bottom:.75rem; font-size:.75rem; font-weight:500; color:rgba(22,24,30,.45); text-align:left }
+    @media (min-width:1024px){ .partners__lbl{ text-align:right } }
+    .partners ul{ display:grid; grid-template-columns:repeat(3,1fr); column-gap:1rem; row-gap:.75rem }
+    .partners li span{ display:flex; align-items:center; gap:.375rem; font-size:.75rem; color:rgba(22,24,30,.7); opacity:.7 }
+    .partners li .icon{ font-size:.875rem; color:rgba(22,24,30,.4) }
+
+    .hero__bar{
+      display:flex; align-items:center; justify-content:space-between; gap:.75rem;
+      border-top:1px solid rgba(22,24,30,.1); padding:1.25rem;
+      font-size:.75rem; font-weight:500; text-transform:uppercase; letter-spacing:.025em;
+      color:rgba(22,24,30,.6); position:relative; z-index:20;
+    }
+    @media (min-width:640px){ .hero__bar{ padding-inline:2rem } }
+    .hero__bar .mid{ display:none }
+    @media (min-width:640px){ .hero__bar .mid{ display:inline; text-transform:none; letter-spacing:0; font-size:.75rem } }
+    .hero__bar .end{ display:inline-flex; gap:.5rem; align-items:center }
+
+    /* ============================================================
+       スタジオ紹介
+       ============================================================ */
+    .studio{ background:var(--page) }
+    .studio__in{ display:grid; grid-template-columns:1fr; align-items:center; gap:3rem; padding:5rem 1.25rem }
+    @media (min-width:640px){ .studio__in{ padding-inline:2rem } }
+    @media (min-width:1024px){ .studio__in{ grid-template-columns:1fr 1fr; padding-block:7rem } }
+    .studio__globe{ position:relative; min-height:14rem }
+    @media (min-width:1024px){ .studio__globe{ min-height:20rem } }
+    .studio__globe > .bg{
+      position:absolute; left:-1rem; top:50%; transform:translateY(-50%);
+      font-size:12rem; color:rgba(22,24,30,.1);
+    }
+    @media (min-width:640px){ .studio__globe > .bg{ font-size:16rem } }
+    @media (min-width:1024px){ .studio__globe > .bg{ left:-1.5rem; font-size:20rem } }
+    .studio__note{
+      position:absolute; left:0; bottom:0;
+      display:flex; align-items:center; gap:.75rem; font-size:.875rem; color:rgba(22,24,30,.7);
+    }
+    .studio__note .icon{ font-size:1.5rem; color:var(--text) }
+    .studio__note span{ max-width:14rem }
+    .studio__right{ display:flex; flex-direction:column; gap:2.5rem }
+    .studio__h2{ font-size:1.5rem; font-weight:500; line-height:1.35; letter-spacing:-.01em; font-family:var(--body) }
+    @media (min-width:640px){ .studio__h2{ font-size:1.875rem } }
+    .studio__h2 .dim{ color:var(--muted) }
+    .studio__foot{
+      display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:1.5rem;
+      border-top:1px solid var(--line); padding-top:1.5rem;
+    }
+    .socials{ display:flex; gap:.5rem; margin-top:.625rem }
+    .socials a{ width:2.25rem; height:2.25rem; display:grid; place-items:center; border-radius:var(--r-pill); font-size:.875rem }
+    .socials a.a1{ background:var(--accent); color:#fff }
+    .socials a.a2{ background:var(--fill); color:rgba(22,24,30,.7) }
+
+    /* ============================================================
+       プロセス帯
+       ============================================================ */
+    .band{ background:var(--page) }
+    .band ul{ display:flex; flex-direction:column; gap:.75rem; padding:2.5rem 1.25rem }
+    @media (min-width:640px){ .band ul{ flex-direction:row; gap:1rem; padding-inline:2rem } }
+    .band li{ flex:1 }
+    .band__tile{
+      display:grid; place-items:center; height:6rem; border-radius:var(--r-pill);
+      font-size:1.875rem; font-weight:500; font-family:var(--display); font-variation-settings:'wdth' 116; letter-spacing:-.02em;
+      position:relative; overflow:hidden;
+    }
+    @media (min-width:640px){ .band__tile{ height:10rem; font-size:2.25rem } }
+    .band__tile.v-light{ background:var(--fill); color:var(--text) }
+    .band__tile.v-accent{ background:linear-gradient(to bottom right, var(--accent-lo), var(--accent-hi)); color:#fff }
+    .band__tile.v-dark{ background:var(--ink); color:#fff }
+    .band__tile.v-ghost{ background:rgba(239,238,234,.6); color:rgba(22,24,30,.35) }
+    .band__tile .icon{ font-size:2.25rem; position:relative }
+    @media (min-width:640px){ .band__tile .icon{ font-size:3rem } }
+
+    /* ============================================================
+       コレクション
+       ============================================================ */
+    .coll{ background:var(--page) }
+    .coll__in{ padding:2.5rem 1.25rem 5rem }
+    @media (min-width:640px){ .coll__in{ padding-inline:2rem } }
+    @media (min-width:1024px){ .coll__in{ padding-bottom:7rem } }
+    .coll__head{ display:flex; flex-direction:column; align-items:center; gap:1.25rem; text-align:center; margin-bottom:3rem }
+    .coll__h2{ font-size:2.25rem; font-weight:700 }
+    @media (min-width:640px){ .coll__h2{ font-size:3rem } }
+    .coll__grid{ display:grid; grid-template-columns:1fr; gap:1.5rem }
+    @media (min-width:768px){ .coll__grid{ grid-template-columns:1fr 1fr } }
+
+    .card{
+      position:relative; min-height:22rem; overflow:hidden; border-radius:var(--r-card);
+      background:var(--ink); padding:1.5rem; color:#fff;
+      box-shadow:0 0 0 1px rgba(255,255,255,.05);
+      display:block;
+    }
+    @media (min-width:640px){ .card{ min-height:26rem; padding:2rem } }
+    .card__tint{ position:absolute; inset:0; pointer-events:none; opacity:.5 }
+    .card__meta{
+      position:relative; display:flex; align-items:flex-start; justify-content:space-between; gap:1rem;
+      font-size:.75rem; text-transform:uppercase; letter-spacing:.025em; color:rgba(255,255,255,.45);
+    }
+    .card__meta .season{ text-transform:none; letter-spacing:0; font-size:.9375rem; color:rgba(255,255,255,.6) }
+    .card__badge{
+      width:2.75rem; height:2.75rem; display:grid; place-items:center; border-radius:var(--r-pill);
+      background:rgba(255,255,255,.1); color:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.15); flex:none;
+    }
+    .card__mark{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none }
+    .card__mark .icon{ font-size:4.5rem; color:rgba(255,255,255,.9) }
+    .card__mark sup{ font-size:.75rem; color:rgba(255,255,255,.6); margin-left:.375rem; align-self:flex-start; margin-top:2.25rem }
+    .card__body{ position:absolute; inset-inline:1.5rem; bottom:1.5rem }
+    @media (min-width:640px){ .card__body{ inset-inline:2rem; bottom:2rem } }
+    .card__cloth{ display:inline-flex; align-items:center; gap:.5rem; font-size:.75rem; color:rgba(255,255,255,.55); margin-bottom:.75rem }
+    .card__cloth i{ width:.875rem; height:.875rem; border-radius:var(--r-pill); box-shadow:0 0 0 1px rgba(255,255,255,.3) }
+    .card h3{ font-size:1.5rem; font-weight:600; letter-spacing:-.015em }
+    @media (min-width:640px){ .card h3{ font-size:1.875rem } }
+    .card p{ margin-top:.5rem; max-width:28rem; font-size:.875rem; color:rgba(255,255,255,.55) }
+    .card__tags{ margin-top:1.25rem; display:flex; flex-wrap:wrap; gap:.5rem }
+
+    /* ============================================================
+       アトリエ（サービス）
+       ============================================================ */
+    .atel{ background:var(--page) }
+    .atel__in{ padding:5rem 1.25rem }
+    @media (min-width:640px){ .atel__in{ padding-inline:2rem } }
+    @media (min-width:1024px){ .atel__in{ padding-block:7rem } }
+    .atel__h2{ margin:1.25rem 0 3rem; max-width:16ch; font-size:2.25rem; font-weight:700 }
+    @media (min-width:640px){ .atel__h2{ margin-bottom:3.5rem; font-size:3rem } }
+    .atel li{ border-top:1px solid var(--line) }
+    .atel li:first-child{ border-top:0 }
+    .atel__row{
+      display:flex; align-items:center; gap:1rem;
+      border-radius:var(--r-card-sm); padding:1.5rem;
+      background:rgba(239,238,234,0);
+    }
+    @media (min-width:640px){ .atel__row{ gap:1.5rem; padding-block:2rem } }
+    .atel__i{ width:1.75rem; flex:none; font-size:.875rem; font-weight:500; color:rgba(22,24,30,.4); font-variant-numeric:tabular-nums }
+    @media (min-width:640px){ .atel__i{ width:2.5rem } }
+    .atel__row h3{ flex:1; font-size:1.5rem; font-weight:600; letter-spacing:-.015em }
+    @media (min-width:640px){ .atel__row h3{ font-size:1.875rem } }
+    @media (min-width:768px){ .atel__row h3{ font-size:2.25rem } }
+    .atel__row p{ display:none }
+    @media (min-width:1024px){ .atel__row p{ display:block; max-width:20rem; font-size:.875rem; color:rgba(22,24,30,.55) } }
+    .atel__arrow{
+      width:2.5rem; height:2.5rem; flex:none; display:grid; place-items:center;
+      border-radius:var(--r-pill); background:var(--ink); color:#fff;
+    }
+    @media (min-width:640px){ .atel__arrow{ width:3rem; height:3rem } }
+
+    /* ============================================================
+       数字パネル
+       ============================================================ */
+    .stats{ background:var(--page) }
+    .stats__in{ padding:0 1.25rem 5rem }
+    @media (min-width:640px){ .stats__in{ padding-inline:2rem } }
+    @media (min-width:1024px){ .stats__in{ padding-bottom:7rem } }
+    .stats__panel{
+      position:relative; overflow:hidden;
+      border-radius:var(--r-card); background:var(--ink); padding:3rem 1.5rem; color:#fff;
+    }
+    @media (min-width:640px){ .stats__panel{ padding:4rem 2rem } }
+    @media (min-width:768px){ .stats__panel{ padding-inline:4rem } }
+    .stats__h2{ position:relative; margin-top:1rem; max-width:20ch; font-size:1.875rem; font-weight:600; letter-spacing:-.015em }
+    @media (min-width:768px){ .stats__h2{ font-size:2.25rem } }
+    .stats__grid{ position:relative; margin-top:3.5rem; display:grid; grid-template-columns:repeat(2,1fr); column-gap:2rem; row-gap:3rem }
+    @media (min-width:1024px){ .stats__grid{ grid-template-columns:repeat(4,1fr) } }
+    .stats__n{ font-size:3rem; font-weight:700; letter-spacing:-.03em; line-height:1 }
+    @media (min-width:640px){ .stats__n{ font-size:3.75rem } }
+    @media (min-width:768px){ .stats__n{ font-size:4.5rem } }
+    .stats__l{ margin-top:.75rem; font-size:.875rem; color:rgba(255,255,255,.55) }
+
+    /* ============================================================
+       フッター
+       ============================================================ */
+    .ftr{ position:relative; overflow:hidden; border-radius:var(--r-card) var(--r-card) 0 0; background:var(--ink); color:#fff }
+    .ftr__in{ position:relative; z-index:10; padding:5rem 1.25rem 2.5rem }
+    @media (min-width:640px){ .ftr__in{ padding-inline:2rem } }
+    @media (min-width:1024px){ .ftr__in{ padding-top:6rem } }
+    .ftr__cta{ display:flex; flex-direction:column; gap:2rem; border-bottom:1px solid rgba(255,255,255,.1); padding-bottom:4rem }
+    @media (min-width:1024px){ .ftr__cta{ flex-direction:row; align-items:flex-end; justify-content:space-between } }
+    .ftr__h2{ max-width:16ch; font-size:2.25rem; font-weight:700; line-height:1 }
+    @media (min-width:640px){ .ftr__h2{ font-size:3rem } }
+    @media (min-width:768px){ .ftr__h2{ font-size:3.75rem } }
+    .ftr__cta .pill{ align-self:flex-start }
+    @media (min-width:1024px){ .ftr__cta .pill{ align-self:flex-end } }
+    .ftr__cols{ display:grid; grid-template-columns:1fr; gap:3rem; padding-block:4rem }
+    @media (min-width:768px){ .ftr__cols{ grid-template-columns:1fr 1fr } }
+    @media (min-width:1024px){ .ftr__cols{ grid-template-columns:repeat(4,1fr) } }
+    .ftr__tag{ margin-top:1rem; max-width:20rem; font-size:.875rem; color:rgba(255,255,255,.55) }
+    .ftr__ct{ font-size:.75rem; text-transform:uppercase; letter-spacing:.025em; color:rgba(255,255,255,.4) }
+    .ftr__cl{ margin-top:1rem; display:flex; flex-direction:column; gap:.75rem; font-size:.875rem }
+    .ftr__legal{
+      display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:1rem;
+      border-top:1px solid rgba(255,255,255,.1); padding-top:2rem; font-size:.75rem; color:rgba(255,255,255,.45);
+    }
+    @media (min-width:640px){ .ftr__legal{ flex-direction:row } }
+    .ftr__legal .r{ display:flex; gap:1.5rem }
+    .ftr__mark{
+      position:absolute; inset-inline:0; bottom:-1.5rem; z-index:0; text-align:center;
+      pointer-events:none; user-select:none;
+      font-family:var(--display); font-variation-settings:'wdth' 125;
+      font-weight:700; line-height:1; font-size:var(--watermark); letter-spacing:.02em;
+      color:rgba(255,255,255,.05);
+    }
+
+    /* ============================================================
+       メニューオーバーレイ
+       ============================================================ */
+    .nav{
+      position:fixed; inset:0; z-index:115; display:none; flex-direction:column;
+      background:var(--ink); color:#fff; opacity:0; transition:opacity .45s var(--e-spring);
+    }
+    .nav.is-mounted{ display:flex }
+    .nav.is-open{ opacity:1 }
+    .nav__top{ display:flex; align-items:center; justify-content:space-between; padding:1.25rem }
+    @media (min-width:640px){ .nav__top{ padding:1.5rem 2rem } }
+    .nav__close{
+      display:inline-flex; align-items:center; gap:.5rem;
+      border:1px solid rgba(255,255,255,.15); border-radius:var(--r-ctrl); padding:.5rem 1rem;
+      font-size:.75rem; font-weight:500; text-transform:uppercase; letter-spacing:.05em;
+      color:rgba(255,255,255,.7); transition:color .25s ease, border-color .25s ease;
+    }
+    .nav__close:hover{ border-color:rgba(255,255,255,.4); color:#fff }
+    .nav__close .icon{ font-size:.875rem }
+    .nav__body{ flex:1; display:flex; flex-direction:column; justify-content:center; padding-inline:1.25rem }
+    @media (min-width:640px){ .nav__body{ padding-inline:2rem } }
+    .nav__body ul{ display:flex; flex-direction:column; gap:.25rem }
+    .nav__item{
+      display:flex; align-items:baseline; gap:1rem; padding-block:.5rem; text-align:left; width:100%;
+      font-family:var(--display); font-variation-settings:'wdth' 116;
+      font-size:2.25rem; font-weight:700; letter-spacing:-.03em;
+      transform:translateY(1rem); opacity:0; transition:all .5s ease-out;
+    }
+    @media (min-width:640px){ .nav__item{ font-size:3.75rem } }
+    .nav.is-open .nav__item{ transform:none; opacity:1 }
+    .nav__item i{ font-size:1rem; font-weight:400; font-style:normal; color:rgba(255,255,255,.3); transition:color .3s ease; font-family:var(--body) }
+    .nav__item em{ font-style:normal; color:rgba(255,255,255,.7); transition:color .3s ease }
+    .nav__item:hover i{ color:var(--accent-lo) }
+    .nav__item:hover em{ color:#fff }
+    .nav__bot{
+      display:flex; flex-direction:column; gap:.75rem;
+      border-top:1px solid rgba(255,255,255,.1); padding:1.5rem 1.25rem;
+      font-size:.75rem; text-transform:uppercase; letter-spacing:.025em; color:rgba(255,255,255,.45);
+    }
+    @media (min-width:640px){ .nav__bot{ flex-direction:row; justify-content:space-between; padding-inline:2rem } }
+    .nav__bot button{ color:rgba(255,255,255,.7) }
+    .nav__bot button:hover{ color:#fff; text-decoration:underline }
+
+    /* ============================================================
+       予約モーダル
+       ============================================================ */
+    .modal{
+      position:fixed; inset:0; z-index:110; display:none;
+      align-items:flex-end; justify-content:center; padding:1rem;
+      background:rgba(22,24,30,.3); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+      opacity:0; transition:opacity .4s var(--e-spring);
+    }
+    @media (min-width:640px){ .modal{ align-items:center } }
+    .modal.is-mounted{ display:flex }
+    .modal.is-open{ opacity:1 }
+    .modal__panel{
+      position:relative; width:100%; max-width:32rem; overflow:hidden;
+      border-radius:var(--r-card); background:var(--page); padding:1.5rem;
+      box-shadow:0 1.5rem 3rem rgba(22,24,30,.25), 0 0 0 1px var(--line);
+      transform:translateY(1.75rem); transition:transform .5s var(--e-spring), opacity .4s ease;
+    }
+    @media (min-width:640px){ .modal__panel{ padding:2rem } }
+    .modal.is-open .modal__panel{ transform:none }
+    .modal__x{
+      position:absolute; right:1rem; top:1rem; width:2.25rem; height:2.25rem;
+      display:grid; place-items:center; border-radius:var(--r-pill);
+      background:var(--fill); color:rgba(22,24,30,.6); transition:background .2s ease, color .2s ease;
+    }
+    .modal__x:hover{ background:var(--fill-2); color:var(--text) }
+    .modal__head{ margin-bottom:1.5rem; display:flex; flex-direction:column; gap:.375rem }
+    .modal__head h2{ font-size:1.5rem; font-weight:600; letter-spacing:-.015em }
+    @media (min-width:640px){ .modal__head h2{ font-size:1.875rem } }
+    .modal form{ display:flex; flex-direction:column; gap:1rem }
+    .modal label{ display:flex; flex-direction:column; gap:.375rem }
+    .modal label > span{ font-size:.75rem; font-weight:500; text-transform:uppercase; letter-spacing:.025em; color:rgba(22,24,30,.5) }
+    .modal input, .modal textarea{
+      width:100%; border:1px solid var(--line); background:rgba(239,238,234,.5);
+      border-radius:var(--r-ctrl); padding:.75rem 1rem; font-size:.875rem;
+      font-family:inherit; color:var(--text); outline:none;
+      transition:border-color .2s ease, background .2s ease;
+    }
+    .modal textarea{ resize:none }
+    .modal input:focus, .modal textarea:focus{ border-color:rgba(22,24,30,.3); background:var(--page) }
+    .modal__bot{ margin-top:.5rem; display:flex; align-items:center; justify-content:space-between; gap:1rem }
+    .modal__note{ font-size:.75rem; color:rgba(22,24,30,.45) }
+    .modal__done{ display:none; flex-direction:column; align-items:center; text-align:center; padding-block:2rem; gap:1rem }
+    .modal.is-done .modal__done{ display:flex }
+    .modal.is-done .modal__head, .modal.is-done form{ display:none }
+    .modal__done .badge{ width:3.5rem; height:3.5rem; display:grid; place-items:center; border-radius:var(--r-pill); background:var(--ink); color:var(--accent-lo); font-size:1.5rem }
+    .modal__done h2{ font-size:1.5rem; font-weight:600 }
+    .modal__done p{ max-width:32ch; font-size:.875rem; color:rgba(22,24,30,.6) }
+    .modal__done .pill{ align-self:center; text-align:center }
+
+    /* --- モーション低減 ------------------------------------------- */
+    @media (prefers-reduced-motion: reduce){
+      *{ animation:none !important; transition:none !important }
+      [data-reveal]{ opacity:1 !important; transform:none !important }
+      .lines .line > i{ opacity:1 !important; transform:none !important }
+      .words w{ opacity:1 !important; transform:none !important }
+      .nav__item{ opacity:1 !important; transform:none !important }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ========== SVG シンボル定義 ========== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- ブランドマーク：織り（太い緯糸2本 × 細い経糸3本） -->
+      <symbol id="i-mark" viewBox="0 0 48 48">
+        <g fill="none" stroke="currentColor" stroke-linecap="square">
+          <path d="M2 15h44M2 33h44" stroke-width="4.4"/>
+          <path d="M11 2v44M24 2v44M37 2v44" stroke-width="2"/>
+        </g>
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </g>
+      </symbol>
+      <symbol id="i-arrow-ur" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 17 17 7M8 7h9v9"/>
+        </g>
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="12" cy="12" r="9.25"/>
+          <path d="M12 2.75c2.6 2.3 4 5.8 4 9.25s-1.4 6.95-4 9.25c-2.6-2.3-4-5.8-4-9.25s1.4-6.95 4-9.25zM2.75 12h18.5"/>
+        </g>
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 4l16 16M20 4 4 20"/>
+        </g>
+      </symbol>
+      <symbol id="i-dot" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9"/>
+        </g>
+        <circle cx="12" cy="12" r="3.2" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ========== ローダー ========== -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader__center">
+      <div class="loader__brand"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg>TRAME</div>
+      <p class="loader__tag">Cut once. Worn for a lifetime.</p>
+    </div>
+    <div class="loader__prog">
+      <div class="loader__track"><div class="loader__fill" id="loaderFill"></div></div>
+      <div class="loader__meta">
+        <span>Loading</span>
+        <span class="loader__count" id="loaderCount">000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ヘッダー ========== -->
+  <header class="hdr" data-reveal data-gate="ready" style="--ry:-.875rem; --rd:150ms">
+    <div class="shell hdr__in">
+      <button class="brand" data-hover="scale:1.04" data-spring="320,18" data-scroll="home" aria-label="TRAME — back to top">
+        <svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg>TRAME
+      </button>
+
+      <nav class="hdr__nav" aria-label="Primary">
+        <ul>
+          <li><button data-lift data-scroll="home" aria-current="page"><span>Home</span></button></li>
+          <li><button data-lift data-scroll="collections"><span>Collections</span></button></li>
+          <li><button data-lift data-scroll="atelier"><span>Atelier</span><em class="caret" aria-hidden="true">▾</em></button></li>
+          <li><button data-lift data-scroll="studio"><span>Studio</span></button></li>
+          <li><button data-lift data-scroll="stockists"><span>Stockists</span></button></li>
+          <li><button data-lift data-modal><span>Appointment</span></button></li>
+        </ul>
+      </nav>
+
+      <div class="hdr__right">
+        <div class="clock">
+          <span class="clock__label">Paris atelier</span>
+          <span class="clock__time" id="clockTime">9:41am</span>
+          <span class="clock__sep" aria-hidden="true">•</span>
+          <span class="clock__date" id="clockDate">12 March, 2025</span>
+        </div>
+        <button class="menuBtn" id="menuOpen" aria-haspopup="dialog">
+          <span data-hover="scale:1.05" data-spring="320,18">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><em class="lbl" style="font-style:normal">Menu</em>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ========== ヒーロー ========== -->
+    <section class="hero" id="home">
+      <div class="hero__media" id="heroMedia">
+        <img id="heroBase" alt="A length of greige wool, draped and lit from the left in the TRAME atelier." />
+        <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="hero__veil"></div>
+      <div class="hero__mark" id="heroMark" data-reveal data-gate="ready" style="--ry:1.25rem; --rd:300ms; --ro:.4">TRAME</div>
+
+      <div class="shell hero__grid">
+        <div class="hero__left">
+          <p class="eyebrow" data-reveal data-gate="ready" style="--ry:.625rem; --rd:200ms">Autumn / Winter 26</p>
+
+          <h1 class="hero__h1 display lines" data-lines data-gate="ready" data-stagger="120" data-delay="250">
+            <span class="line"><i>One cloth.</i></span>
+            <span class="line"><i>One hand.</i></span>
+            <span class="line"><i>One lifetime.</i></span>
+          </h1>
+
+          <div class="swatches" data-reveal data-gate="ready" style="--ry:.625rem; --rd:650ms">
+            <span class="swatches__row" aria-hidden="true">
+              <i style="background:#C9C4BA"></i><i style="background:#2438D4"></i><i style="background:#2A2C31"></i><i style="background:#6E7350"></i><i style="background:#6E1F2A"></i>
+            </span>
+            <span class="swatches__txt">Five cloths this season</span>
+          </div>
+
+          <div class="hero__cta" data-reveal data-gate="ready" style="--ry:.625rem; --rd:750ms">
+            <button class="pill pill--dark pill--arrow" data-hover="scale:1.04" data-spring="320,18" data-modal>
+              <span class="pill__in">Book an appointment
+                <span class="pill__badge"><svg class="icon" data-arrow="right" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </span>
+            </button>
+            <button class="pill pill--outline" data-hover="scale:1.04" data-spring="320,18" data-scroll="collections">
+              <span class="pill__in">See the collection</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero__right">
+          <!-- カルーセルカード -->
+          <div class="hcard" data-reveal data-gate="ready" style="--ry:1rem; --rsc:.96; --rd:400ms">
+            <div class="hcard__row" id="hcardRow">
+              <span class="hcard__tile"><span class="weave"></span><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg></span>
+              <span class="hcard__panel">
+                <span class="hcard__slot" id="hcardSlot"></span>
+                <span class="hcard__foot">
+                  <span class="hcard__dots" id="hcardDots" aria-hidden="true"></span>
+                  <span class="hcard__nav">
+                    <button type="button" id="hcardPrev" aria-label="Previous"><svg class="icon rev" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+                    <button type="button" id="hcardNext" aria-label="Next"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+                  </span>
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <!-- 取扱店 -->
+          <div class="partners" id="stockists" data-reveal data-gate="ready" style="--ry:.875rem; --rd:550ms">
+            <p class="partners__lbl">Stocked at</p>
+            <ul>
+              <li><span data-hover="y:-2,opacity:1" data-spring="320,20"><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg>Maison Rive</span></li>
+              <li><span data-hover="y:-2,opacity:1" data-spring="320,20"><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg>Atlas &amp; Co</span></li>
+              <li><span data-hover="y:-2,opacity:1" data-spring="320,20"><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg>Verger</span></li>
+              <li><span data-hover="y:-2,opacity:1" data-spring="320,20"><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg>Northlight</span></li>
+              <li><span data-hover="y:-2,opacity:1" data-spring="320,20"><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg>Fabrique</span></li>
+              <li><span data-hover="y:-2,opacity:1" data-spring="320,20"><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg>Salon 9</span></li>
+              <li><span data-hover="y:-2,opacity:1" data-spring="320,20"><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg>Ostra</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="shell hero__bar" data-reveal data-gate="ready" style="--ry:0; --rd:900ms">
+        <span>Founded 2016</span>
+        <span class="mid">Move your cursor — see it in another cloth</span>
+        <span class="end">Scroll to explore <em aria-hidden="true" style="font-style:normal">↓</em></span>
+      </div>
+    </section>
+
+    <!-- ========== スタジオ ========== -->
+    <section class="studio" id="studio">
+      <div class="shell studio__in">
+        <div class="studio__globe">
+          <svg class="icon bg" aria-hidden="true"><use href="#i-globe"/></svg>
+          <p class="eyebrow" style="position:relative" data-reveal>The Maison</p>
+          <div class="studio__note" data-reveal style="--ry:.75rem">
+            <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+            <span>One workshop in the 11th. Shipped to forty-one countries.</span>
+          </div>
+        </div>
+
+        <div class="studio__right">
+          <h2 class="studio__h2 words" data-words>We make clothes the slow way — <span class="dim">cloth chosen first, patterns drafted by hand, and every seam closed under one roof.</span></h2>
+
+          <div class="studio__foot" data-reveal style="--ry:.75rem; --rd:200ms">
+            <div>
+              <p style="font-size:.875rem; color:rgba(22,24,30,.45)">Follow the work</p>
+              <div class="socials">
+                <a class="a1" href="#follow" aria-label="TRAME on X"><span data-hover="scale:1.18" data-spring="320,16" style="display:grid;place-items:center"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></span></a>
+                <a class="a2" href="#follow" aria-label="TRAME on Instagram"><span data-hover="scale:1.18" data-spring="320,16" style="display:grid;place-items:center"><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg></span></a>
+                <a class="a2" href="#follow" aria-label="TRAME journal"><span data-hover="scale:1.18" data-spring="320,16" style="display:grid;place-items:center"><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg></span></a>
+              </div>
+            </div>
+            <a class="pill pill--outline pill--arrow" href="#studio" data-hover="scale:1.04" data-spring="320,18">
+              <span class="pill__in">About the maison
+                <span class="pill__badge"><svg class="icon" data-arrow="right" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== プロセス帯 ========== -->
+    <section class="band" aria-label="How we work">
+      <ul class="shell">
+        <li data-reveal style="--ry:1.75rem; --rd:0ms"><span class="band__tile v-light" data-hover="scale:1.03" data-spring="300,18">We</span></li>
+        <li data-reveal style="--ry:1.75rem; --rd:120ms"><span class="band__tile v-accent" data-hover="scale:1.03" data-spring="300,18"><span class="weave"></span>Cut</span></li>
+        <li data-reveal style="--ry:1.75rem; --rd:240ms"><span class="band__tile v-dark" data-hover="scale:1.03" data-spring="300,18"><span class="weave"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="sr-only">leads to</span></span></li>
+        <li data-reveal style="--ry:1.75rem; --rd:360ms"><span class="band__tile v-ghost" data-hover="scale:1.03" data-spring="300,18">Once</span></li>
+      </ul>
+    </section>
+
+    <!-- ========== コレクション ========== -->
+    <section class="coll" id="collections">
+      <div class="shell coll__in">
+        <div class="coll__head">
+          <p class="eyebrow eyebrow--boxed" data-reveal>Collections</p>
+          <h2 class="coll__h2 display lines" data-lines data-delay="120"><span class="line"><i>The current line</i></span></h2>
+        </div>
+
+        <ul class="coll__grid">
+          <li data-reveal style="--ry:3rem; --rd:0ms">
+            <a class="card" href="#collections" data-hover="y:-8,scale:1.012" data-spring="260,22">
+              <span class="weave card__tint"></span>
+              <span class="card__meta">
+                <span>Outerwear — <em class="season">AW26</em></span>
+                <span class="card__badge" data-hover-target="badge"><svg class="icon" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+              </span>
+              <span class="card__mark"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg><sup>®</sup></span>
+              <span class="card__body">
+                <span class="card__cloth"><i style="background:#C9C4BA"></i>Double-faced wool, Biella</span>
+                <h3>Ombre Coat</h3>
+                <p>Cut from a single length of double-faced wool — unlined, reversible, and closed entirely by hand.</p>
+                <span class="card__tags"><span class="chip">Double-faced wool</span><span class="chip">Unlined</span><span class="chip">Made to order</span></span>
+              </span>
+            </a>
+          </li>
+
+          <li data-reveal style="--ry:3rem; --rd:90ms">
+            <a class="card" href="#collections" data-hover="y:-8,scale:1.012" data-spring="260,22">
+              <span class="weave card__tint"></span>
+              <span class="card__meta">
+                <span>Tailoring — <em class="season">AW26</em></span>
+                <span class="card__badge" data-hover-target="badge"><svg class="icon" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+              </span>
+              <span class="card__mark"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg><sup>®</sup></span>
+              <span class="card__body">
+                <span class="card__cloth"><i style="background:#2A2C31"></i>Wool flannel, 380g</span>
+                <h3>Trame Trouser</h3>
+                <p>High-waisted and wide through the leg, drafted from the house block we have kept since 2016.</p>
+                <span class="card__tags"><span class="chip">Wool flannel</span><span class="chip">House block</span><span class="chip">Hand-finished</span></span>
+              </span>
+            </a>
+          </li>
+
+          <li data-reveal style="--ry:3rem; --rd:180ms">
+            <a class="card" href="#collections" data-hover="y:-8,scale:1.012" data-spring="260,22">
+              <span class="weave card__tint"></span>
+              <span class="card__meta">
+                <span>Shirting — <em class="season">AW26</em></span>
+                <span class="card__badge" data-hover-target="badge"><svg class="icon" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+              </span>
+              <span class="card__mark"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg><sup>®</sup></span>
+              <span class="card__body">
+                <span class="card__cloth"><i style="background:#2438D4"></i>Washed cotton poplin</span>
+                <h3>Rive Shirt</h3>
+                <p>A boxy shirt in washed poplin, with a collar cut to sit properly without ever being pressed.</p>
+                <span class="card__tags"><span class="chip">Cotton poplin</span><span class="chip">Washed</span><span class="chip">Unisex</span></span>
+              </span>
+            </a>
+          </li>
+
+          <li data-reveal style="--ry:3rem; --rd:270ms">
+            <a class="card" href="#collections" data-hover="y:-8,scale:1.012" data-spring="260,22">
+              <span class="weave card__tint"></span>
+              <span class="card__meta">
+                <span>Knitwear — <em class="season">SS26</em></span>
+                <span class="card__badge" data-hover-target="badge"><svg class="icon" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+              </span>
+              <span class="card__mark"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg><sup>®</sup></span>
+              <span class="card__body">
+                <span class="card__cloth"><i style="background:#6E7350"></i>Merino, fully-fashioned</span>
+                <h3>Sable Knit</h3>
+                <p>Knitted in one piece with no shoulder seam, so it holds its line after a hundred washes.</p>
+                <span class="card__tags"><span class="chip">Merino</span><span class="chip">Fully-fashioned</span><span class="chip">Seamless</span></span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== アトリエ ========== -->
+    <section class="atel" id="atelier">
+      <div class="shell atel__in">
+        <p class="eyebrow" data-reveal>Atelier</p>
+        <h2 class="atel__h2 display lines" data-lines data-delay="120"><span class="line"><i>What happens in the workshop</i></span></h2>
+
+        <ul>
+          <li data-reveal style="--ry:1.5rem; --rd:0ms">
+            <a class="atel__row" href="#atelier" data-fill data-spring="240,26">
+              <span class="atel__i">01</span>
+              <h3>Made to Measure</h3>
+              <p>Your own block, drafted over three fittings and kept on file for life.</p>
+              <span class="atel__arrow" data-hover-target="arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+            </a>
+          </li>
+          <li data-reveal style="--ry:1.5rem; --rd:80ms">
+            <a class="atel__row" href="#atelier" data-fill data-spring="240,26">
+              <span class="atel__i">02</span>
+              <h3>Alterations for Life</h3>
+              <p>Free adjustments, for as long as you own anything we have made.</p>
+              <span class="atel__arrow" data-hover-target="arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+            </a>
+          </li>
+          <li data-reveal style="--ry:1.5rem; --rd:160ms">
+            <a class="atel__row" href="#atelier" data-fill data-spring="240,26">
+              <span class="atel__i">03</span>
+              <h3>Repair &amp; Reweave</h3>
+              <p>Moth holes rewoven thread by thread, seams rebuilt, cloth kept in service.</p>
+              <span class="atel__arrow" data-hover-target="arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+            </a>
+          </li>
+          <li data-reveal style="--ry:1.5rem; --rd:240ms">
+            <a class="atel__row" href="#atelier" data-fill data-spring="240,26">
+              <span class="atel__i">04</span>
+              <h3>Private Styling</h3>
+              <p>An afternoon in the salon with the full archive, by appointment only.</p>
+              <span class="atel__arrow" data-hover-target="arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== 数字 ========== -->
+    <section class="stats">
+      <div class="shell stats__in">
+        <div class="stats__panel" data-reveal style="--ry:2.5rem; --rsc:.99">
+          <span class="weave" style="opacity:.55"></span>
+          <p class="eyebrow eyebrow--light" style="position:relative">The house, counted</p>
+          <h2 class="stats__h2 display lines" data-lines data-delay="120"><span class="line"><i>Small numbers, on purpose.</i></span></h2>
+
+          <ul class="stats__grid">
+            <li data-reveal style="--ry:1.25rem; --rd:0ms">
+              <p class="stats__n num"><span data-count="900">0</span>+</p>
+              <p class="stats__l">Garments made a year</p>
+            </li>
+            <li data-reveal style="--ry:1.25rem; --rd:90ms">
+              <p class="stats__n num"><span data-count="97">0</span>%</p>
+              <p class="stats__l">Clients who come back</p>
+            </li>
+            <li data-reveal style="--ry:1.25rem; --rd:180ms">
+              <p class="stats__n num"><span data-count="10">0</span></p>
+              <p class="stats__l">Years, one workshop</p>
+            </li>
+            <li data-reveal style="--ry:1.25rem; --rd:270ms">
+              <p class="stats__n num"><span data-count="41">0</span></p>
+              <p class="stats__l">Countries shipped</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== フッター ========== -->
+  <footer class="ftr">
+    <div class="shell ftr__in">
+      <div class="ftr__cta">
+        <h2 class="ftr__h2 display lines" data-lines data-stagger="100">
+          <span class="line"><i>Have something in</i></span>
+          <span class="line"><i>mind? Come and</i></span>
+          <span class="line"><i>be measured.</i></span>
+        </h2>
+        <button class="pill pill--light pill--arrow" data-hover="scale:1.04" data-spring="320,18" data-modal>
+          <span class="pill__in">Book an appointment
+            <span class="pill__badge"><svg class="icon" data-arrow="up-right" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="ftr__cols">
+        <div>
+          <p class="brand" style="color:#fff"><svg class="icon" aria-hidden="true" style="color:var(--accent-lo)"><use href="#i-mark"/></svg>TRAME</p>
+          <p class="ftr__tag">An independent maison in Paris, making clothes to order from cloth we choose ourselves.</p>
+        </div>
+        <div>
+          <p class="ftr__ct">Maison</p>
+          <div class="ftr__cl">
+            <a class="alink" href="#studio"><span>The Studio</span></a>
+            <a class="alink" href="#stockists"><span>Stockists</span></a>
+            <a class="alink" href="#collections"><span>Collections</span></a>
+            <a class="alink" href="#contact"><span>Contact</span></a>
+          </div>
+        </div>
+        <div>
+          <p class="ftr__ct">Atelier</p>
+          <div class="ftr__cl">
+            <a class="alink" href="#atelier"><span>Made to Measure</span></a>
+            <a class="alink" href="#atelier"><span>Alterations</span></a>
+            <a class="alink" href="#atelier"><span>Repair &amp; Reweave</span></a>
+            <a class="alink" href="#atelier"><span>Private Styling</span></a>
+          </div>
+        </div>
+        <div>
+          <p class="ftr__ct">Follow</p>
+          <div class="ftr__cl">
+            <a class="alink" href="#follow"><span>Instagram</span></a>
+            <a class="alink" href="#follow"><span>Pinterest</span></a>
+            <a class="alink" href="#follow"><span>Journal</span></a>
+            <a class="alink" href="#follow"><span>Newsletter</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="ftr__legal">
+        <p>© 2026 TRAME. All rights reserved.</p>
+        <p class="r">
+          <a class="alink" data-legal href="#privacy"><span>Privacy</span></a>
+          <a class="alink" data-legal href="#terms"><span>Terms</span></a>
+        </p>
+      </div>
+    </div>
+    <div class="ftr__mark" aria-hidden="true">TRAME</div>
+  </footer>
+
+  <!-- ========== メニューオーバーレイ ========== -->
+  <div class="nav" id="nav" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="shell nav__top">
+      <p class="brand" style="color:#fff"><svg class="icon" aria-hidden="true" style="color:var(--accent-lo)"><use href="#i-mark"/></svg>TRAME</p>
+      <button class="nav__close" id="menuClose"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Close</button>
+    </div>
+    <nav class="shell nav__body" aria-label="Overlay">
+      <ul>
+        <li><button class="nav__item" data-scroll="home"      style="transition-delay:80ms"><i>01</i><em>Home</em></button></li>
+        <li><button class="nav__item" data-scroll="collections" style="transition-delay:125ms"><i>02</i><em>Collections</em></button></li>
+        <li><button class="nav__item" data-scroll="atelier"   style="transition-delay:170ms"><i>03</i><em>Atelier</em></button></li>
+        <li><button class="nav__item" data-scroll="studio"    style="transition-delay:215ms"><i>04</i><em>Studio</em></button></li>
+        <li><button class="nav__item" data-scroll="stockists" style="transition-delay:260ms"><i>05</i><em>Stockists</em></button></li>
+        <li><button class="nav__item" data-modal              style="transition-delay:305ms"><i>06</i><em>Appointment</em></button></li>
+      </ul>
+    </nav>
+    <div class="shell nav__bot">
+      <span>Paris — <span id="navClock">atelier</span></span>
+      <button data-modal>Book an appointment →</button>
+    </div>
+  </div>
+
+  <!-- ========== 予約モーダル ========== -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__panel" id="modalPanel">
+      <button class="modal__x" id="modalClose" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+
+      <div class="modal__head">
+        <p class="eyebrow eyebrow--accent">Appointments</p>
+        <h2 id="modalTitle">Come and be measured.</h2>
+      </div>
+
+      <form id="modalForm" novalidate>
+        <label>
+          <span>Name</span>
+          <input type="text" name="name" required placeholder="Your name" autocomplete="name" />
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" required placeholder="you@company.com" autocomplete="email" />
+        </label>
+        <label>
+          <span>What you're after</span>
+          <textarea name="project" rows="4" required placeholder="A coat, a suit, an alteration — and when you'd like to come in."></textarea>
+        </label>
+        <div class="modal__bot">
+          <p class="modal__note">We reply within one business day.</p>
+          <button class="pill pill--dark pill--arrow" type="submit" data-hover="scale:1.04" data-spring="320,18">
+            <span class="pill__in"><em id="submitLabel" style="font-style:normal">Request a fitting</em>
+              <span class="pill__badge"><svg class="icon" data-arrow="up-right" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+            </span>
+          </button>
+        </div>
+      </form>
+
+      <div class="modal__done">
+        <span class="badge"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg></span>
+        <h2>Request received</h2>
+        <p>Thanks for reaching out — we'll be in touch within one business day to fix a time.</p>
+        <button class="pill pill--dark" id="modalDoneClose" data-hover="scale:1.04" data-spring="320,18"><span class="pill__in">Close</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    { "imports": { "lenis": "https://unpkg.com/lenis@1.3.23/dist/lenis.mjs" } }
+  </script>
+
+  <script type="module">
+  /* ==============================================================
+     TRAME — スクリプト
+     ============================================================== */
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* --- 1. 適応グリッド（1920px 超で拡大） --------------------- */
+  function applyAdaptiveGrid(){
+    const FONT_BASE = 16, baseWidth = 1920, coef = 0.6666;
+    const w = window.innerWidth;
+    const widthReduction = ((baseWidth - w) / baseWidth) * 100;
+    const size = FONT_BASE - (FONT_BASE * (widthReduction * coef)) / 100;
+    if (size > FONT_BASE) root.style.fontSize = size + 'px';
+    else root.style.removeProperty('font-size');
+  }
+  applyAdaptiveGrid();
+  addEventListener('resize', applyAdaptiveGrid);
+
+  /* --- 2. Lenis + スクロールロック ---------------------------- */
+  window.scrollTo(0, 0);
+  let lenis = null;
+  try {
+    const { default: Lenis } = await import('lenis');
+    lenis = new Lenis({ smoothWheel: true });
+    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+  } catch (e) {
+    /* CDN が使えない環境ではネイティブスクロールにフォールバック */
+    root.style.scrollBehavior = 'smooth';
+  }
+
+  let scrollEnabled = true;
+  function stopScroll(){
+    scrollEnabled = false;
+    if (lenis) lenis.stop();
+    root.style.position = 'relative';
+    root.style.overflow = 'hidden';
+    root.style.height = '100%';
+  }
+  function startScroll(){
+    scrollEnabled = true;
+    if (lenis) lenis.start();
+    root.style.removeProperty('position');
+    root.style.removeProperty('overflow');
+    root.style.removeProperty('height');
+  }
+
+  function scrollToId(id){
+    const el = document.getElementById(id);
+    if (!el) return;
+    scrollEnabled = false;
+    setTimeout(() => {
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset, behavior: 'smooth' });
+    }, 50);
+    setTimeout(() => { scrollEnabled = true; }, 100);
+  }
+
+  /* --- 3. バネ（react-spring 相当の rAF 積分） ---------------- */
+  function makeSpring(tension, friction, onUpdate, initial = 0){
+    let x = initial, v = 0, target = initial, raf = null;
+    const step = () => {
+      const dt = 1 / 60;
+      const a = tension * (target - x) - friction * v;
+      v += a * dt; x += v * dt;
+      if (Math.abs(target - x) < 0.001 && Math.abs(v) < 0.001){
+        x = target; v = 0; onUpdate(x); raf = null; return;
+      }
+      onUpdate(x);
+      raf = requestAnimationFrame(step);
+    };
+    return {
+      to(t){
+        target = t;
+        if (reduce){ x = t; v = 0; onUpdate(x); return; }
+        if (raf === null) raf = requestAnimationFrame(step);
+      }
+    };
+  }
+
+  /* ホバー用バネ：0→1 を補間して transform / opacity に流す */
+  function bindHover(triggerEl, targetEl, spec, cfg){
+    if (!canHover) return;
+    const [tension, friction] = cfg;
+    const s = makeSpring(tension, friction, (p) => {
+      const parts = [];
+      if (spec.y)     parts.push(`translateY(${spec.y * p}px)`);
+      if (spec.x)     parts.push(`translateX(${spec.x * p}px)`);
+      if (spec.xy)    parts.push(`translate(${spec.xy[0] * p}px, ${spec.xy[1] * p}px)`);
+      if (spec.rotate)parts.push(`rotate(${spec.rotate * p}deg)`);
+      if (spec.scale) parts.push(`scale(${1 + (spec.scale - 1) * p})`);
+      targetEl.style.transform = parts.length ? parts.join(' ') : '';
+      if (spec.opacity){
+        const [a, b] = spec.opacity;
+        targetEl.style.opacity = String(a + (b - a) * p);
+      }
+    });
+    triggerEl.addEventListener('pointerenter', () => s.to(1));
+    triggerEl.addEventListener('pointerleave', () => s.to(0));
+    triggerEl.addEventListener('focusin',  () => s.to(1));
+    triggerEl.addEventListener('focusout', () => s.to(0));
+  }
+
+  function parseSpring(el, fallback = [320, 18]){
+    const raw = el.getAttribute('data-spring');
+    if (!raw) return fallback;
+    const [t, f] = raw.split(',').map(Number);
+    return [t, f];
+  }
+
+  /* data-hover="scale:1.04" / "y:-8,scale:1.012" / "y:-2,opacity:1" */
+  function parseHoverSpec(raw){
+    const spec = {};
+    raw.split(',').forEach(pair => {
+      const [k, v] = pair.split(':').map(s => s.trim());
+      if (k === 'scale') spec.scale = Number(v);
+      else if (k === 'y') spec.y = Number(v);
+      else if (k === 'x') spec.x = Number(v);
+      else if (k === 'opacity') spec.opacity = [0.7, Number(v)];
+    });
+    return spec;
+  }
+
+  document.querySelectorAll('[data-hover]').forEach(el => {
+    const spec = parseHoverSpec(el.getAttribute('data-hover'));
+    if (spec.opacity){
+      const start = parseFloat(getComputedStyle(el).opacity) || 0.7;
+      spec.opacity = [start, spec.opacity[1]];
+    }
+    bindHover(el, el, spec, parseSpring(el));
+  });
+
+  /* ヘッダーナビの持ち上げ */
+  document.querySelectorAll('[data-lift]').forEach(btn => {
+    const label = btn.querySelector('span');
+    bindHover(btn, label, { y: -2, opacity: [0.8, 1] }, [320, 22]);
+  });
+
+  /* ピル内アローの寄り */
+  document.querySelectorAll('.pill').forEach(pill => {
+    const arrow = pill.querySelector('[data-arrow]');
+    if (!arrow) return;
+    const dir = arrow.getAttribute('data-arrow');
+    bindHover(pill, arrow, dir === 'up-right' ? { xy: [2, -2] } : { xy: [3, 0] }, [320, 18]);
+  });
+
+  /* コレクションカード：バッジの回転はカード全体で発火 */
+  document.querySelectorAll('.card').forEach(card => {
+    const badge = card.querySelector('[data-hover-target="badge"]');
+    if (badge) bindHover(card, badge, { rotate: 45, scale: 1.08 }, [280, 18]);
+  });
+
+  /* アトリエ行：ホバーで塗りつぶし＋余白が寄る */
+  document.querySelectorAll('[data-fill]').forEach(row => {
+    const arrow = row.querySelector('[data-hover-target="arrow"]');
+    if (arrow) bindHover(row, arrow, { x: 5 }, [300, 18]);
+    if (!canHover) return;
+    const [t, f] = parseSpring(row, [240, 26]);
+    const s = makeSpring(t, f, (p) => {
+      row.style.backgroundColor = `rgba(239,238,234,${Math.max(0, Math.min(1, p))})`;
+      row.style.paddingLeft  = (1.5 + 0.5 * p) + 'rem';
+      row.style.paddingRight = (1.5 - 0.25 * p) + 'rem';
+    });
+    row.addEventListener('pointerenter', () => s.to(1));
+    row.addEventListener('pointerleave', () => s.to(0));
+  });
+
+  /* リンクの寄り */
+  document.querySelectorAll('.alink').forEach(a => {
+    const inner = a.querySelector('span');
+    const legal = a.hasAttribute('data-legal');
+    bindHover(a, inner, { x: legal ? 3 : 4, opacity: [legal ? 0.7 : 0.65, 1] }, [320, 22]);
+  });
+
+  /* --- 4. 出現アニメーション ---------------------------------- */
+  let ready = false;
+  const gatedQueue = [];
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+
+  function register(el){
+    if (el.getAttribute('data-gate') === 'ready' && !ready){ gatedQueue.push(el); return; }
+    io.observe(el);
+  }
+
+  /* 行単位リビール：遅延を各行に配る */
+  document.querySelectorAll('[data-lines]').forEach(h => {
+    const base = Number(h.getAttribute('data-delay') || 0);
+    const stag = Number(h.getAttribute('data-stagger') || 0);
+    h.querySelectorAll('.line > i').forEach((line, i) => {
+      line.style.setProperty('--ld', (base + i * stag) + 'ms');
+    });
+    register(h);
+  });
+
+  /* 単語単位リビール：テキストノードを単語で包む */
+  document.querySelectorAll('[data-words]').forEach(h => {
+    let n = 0;
+    const walk = (node) => {
+      [...node.childNodes].forEach(child => {
+        if (child.nodeType === 3){
+          const frag = document.createDocumentFragment();
+          child.textContent.split(/(\s+)/).forEach(tok => {
+            if (!tok.trim()){ frag.appendChild(document.createTextNode(tok)); return; }
+            const w = document.createElement('w');
+            w.textContent = tok;
+            w.style.transitionDelay = (n++ * 35) + 'ms';
+            frag.appendChild(w);
+          });
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === 1){
+          walk(child);
+        }
+      });
+    };
+    walk(h);
+    register(h);
+  });
+
+  document.querySelectorAll('[data-reveal]').forEach(register);
+
+  function releaseGated(){
+    ready = true;
+    gatedQueue.splice(0).forEach(el => io.observe(el));
+  }
+
+  /* --- 5. 時計（パリのアトリエ時間） -------------------------- */
+  const clockTime = document.getElementById('clockTime');
+  const clockDate = document.getElementById('clockDate');
+  const navClock  = document.getElementById('navClock');
+
+  function tick(){
+    const now = new Date();
+    let h, m, dd, mm, yy;
+    try {
+      const p = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Paris', hour: 'numeric', minute: '2-digit', hour12: false,
+        day: 'numeric', month: 'long', year: 'numeric'
+      }).formatToParts(now);
+      const get = (t) => p.find(x => x.type === t)?.value;
+      h = Number(get('hour')); m = get('minute');
+      dd = get('day'); mm = get('month'); yy = get('year');
+    } catch {
+      h = now.getHours(); m = String(now.getMinutes()).padStart(2, '0');
+      dd = now.getDate();
+      mm = now.toLocaleString('en-GB', { month: 'long' });
+      yy = now.getFullYear();
+    }
+    const mer = h >= 12 ? 'pm' : 'am';
+    const t = `${h % 12 || 12}:${m}${mer}`;
+    clockTime.textContent = t;
+    clockDate.textContent = `${dd} ${mm}, ${yy}`;
+    navClock.textContent = t;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* --- 6. 生地の手続き生成 ------------------------------------ */
+  /* 同じドレープ形状で色だけ変えた2枚を作り、
+     カーソルで「別の生地に置き換わる」体験にする */
+  const IMG_W = 1600, IMG_H = 1000;
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  let grainTile = null;
+  function makeGrain(){
+    const g = document.createElement('canvas');
+    g.width = g.height = 220;
+    const c = g.getContext('2d');
+    const d = c.createImageData(220, 220);
+    for (let i = 0; i < d.data.length; i += 4){
+      const v = 118 + (Math.random() * 74 - 37);
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+      d.data[i + 3] = 255;
+    }
+    c.putImageData(d, 0, 0);
+    return g;
+  }
+
+  function makeCloth(pal){
+    const cv = document.createElement('canvas');
+    cv.width = IMG_W; cv.height = IMG_H;
+    const c = cv.getContext('2d');
+    const rnd = mulberry32(20260822); /* 2枚で同一シード＝同一ドレープ */
+
+    /* 地色 */
+    const bg = c.createLinearGradient(0, 0, IMG_W * .35, IMG_H);
+    bg.addColorStop(0, pal.hi);
+    bg.addColorStop(.5, pal.base);
+    bg.addColorStop(1, pal.lo);
+    c.fillStyle = bg; c.fillRect(0, 0, IMG_W, IMG_H);
+
+    /* 左上からのレーキング光 */
+    const key = c.createRadialGradient(IMG_W * .26, IMG_H * .14, 0, IMG_W * .26, IMG_H * .14, IMG_W * .8);
+    key.addColorStop(0, pal.light);
+    key.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = key; c.fillRect(0, 0, IMG_W, IMG_H);
+    c.globalCompositeOperation = 'source-over';
+
+    /* ドレープの襞：縦の帯を重ねる */
+    const folds = 34;
+    for (let i = 0; i < folds; i++){
+      const cx = -IMG_W * .1 + rnd() * IMG_W * 1.2;
+      const w  = IMG_W * (.035 + rnd() * .13);
+      const lean = (rnd() - .5) * IMG_W * .22;
+      const amp = IMG_W * (.01 + rnd() * .035);
+      const ph  = rnd() * Math.PI * 2;
+      const soft = 12 + rnd() * 44;
+
+      const edge = (t, side) => {
+        const y = t * IMG_H;
+        const drift = Math.sin(t * 2.4 + ph) * amp + Math.sin(t * 5.7 - ph) * amp * .45;
+        return [cx + lean * t + drift + side * w / 2, y];
+      };
+
+      c.save();
+      c.filter = `blur(${soft}px)`;
+      c.beginPath();
+      const steps = 22;
+      for (let s = 0; s <= steps; s++){ const [x, y] = edge(s / steps, -1); s ? c.lineTo(x, y) : c.moveTo(x, y); }
+      for (let s = steps; s >= 0; s--){ const [x, y] = edge(s / steps, 1); c.lineTo(x, y); }
+      c.closePath();
+
+      const [lx] = edge(.5, -1), [rx] = edge(.5, 1);
+      const gr = c.createLinearGradient(lx, 0, rx, 0);
+      gr.addColorStop(0,   pal.shadow);
+      gr.addColorStop(.42, pal.sheen);
+      gr.addColorStop(.62, pal.sheen);
+      gr.addColorStop(1,   pal.shadow);
+      c.globalAlpha = .30 + rnd() * .34;
+      c.fillStyle = gr;
+      c.fill();
+      c.restore();
+    }
+
+    /* 芯の通った鋭い折り目：ぼかしを弱めて輪郭を出す */
+    const rnd2 = mulberry32(770311);
+    for (let i = 0; i < 13; i++){
+      const cx = IMG_W * (.05 + rnd2() * .9);
+      const w  = IMG_W * (.004 + rnd2() * .016);
+      const lean = (rnd2() - .5) * IMG_W * .3;
+      const amp = IMG_W * (.006 + rnd2() * .018);
+      const ph  = rnd2() * Math.PI * 2;
+
+      const edge = (t, side) => {
+        const drift = Math.sin(t * 3.1 + ph) * amp;
+        return [cx + lean * t + drift + side * w / 2, t * IMG_H];
+      };
+
+      c.save();
+      c.filter = `blur(${3 + rnd2() * 7}px)`;
+      c.beginPath();
+      const steps = 18;
+      for (let s = 0; s <= steps; s++){ const [x, y] = edge(s / steps, -1); s ? c.lineTo(x, y) : c.moveTo(x, y); }
+      for (let s = steps; s >= 0; s--){ const [x, y] = edge(s / steps, 1); c.lineTo(x, y); }
+      c.closePath();
+      c.globalAlpha = .18 + rnd2() * .3;
+      c.fillStyle = rnd2() > .45 ? pal.sheen : pal.shadow;
+      c.fill();
+      c.restore();
+    }
+
+    /* 大きな斜めのたるみ：構図の芯 */
+    c.save();
+    c.filter = 'blur(70px)';
+    c.beginPath();
+    c.moveTo(-100, IMG_H * .62);
+    c.bezierCurveTo(IMG_W * .3, IMG_H * .3, IMG_W * .62, IMG_H * .92, IMG_W + 100, IMG_H * .38);
+    c.lineTo(IMG_W + 100, IMG_H + 100);
+    c.lineTo(-100, IMG_H + 100);
+    c.closePath();
+    const sweep = c.createLinearGradient(0, IMG_H * .35, 0, IMG_H);
+    sweep.addColorStop(0, pal.sheen);
+    sweep.addColorStop(1, pal.deep);
+    c.globalAlpha = .55;
+    c.fillStyle = sweep;
+    c.fill();
+    c.restore();
+
+    /* 織り目：極細の格子 */
+    c.save();
+    c.globalAlpha = .05;
+    c.strokeStyle = pal.weave;
+    c.lineWidth = 1;
+    for (let x = 0; x < IMG_W; x += 3){ c.beginPath(); c.moveTo(x, 0); c.lineTo(x, IMG_H); c.stroke(); }
+    c.globalAlpha = .035;
+    for (let y = 0; y < IMG_H; y += 3){ c.beginPath(); c.moveTo(0, y); c.lineTo(IMG_W, y); c.stroke(); }
+    c.restore();
+
+    /* 粒子 */
+    grainTile = grainTile || makeGrain();
+    c.save();
+    c.globalAlpha = .12;
+    c.globalCompositeOperation = 'overlay';
+    const pat = c.createPattern(grainTile, 'repeat');
+    c.fillStyle = pat; c.fillRect(0, 0, IMG_W, IMG_H);
+    c.restore();
+
+    /* ヴィネット */
+    const vg = c.createRadialGradient(IMG_W * .42, IMG_H * .42, IMG_H * .25, IMG_W * .5, IMG_H * .5, IMG_W * .78);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,.34)');
+    c.fillStyle = vg; c.fillRect(0, 0, IMG_W, IMG_H);
+
+    return cv;
+  }
+
+  /* 生地A：グレージュのウール（常時表示） */
+  const CLOTH_A = {
+    hi:'#E7E2D8', base:'#C6C1B7', lo:'#847F76', deep:'#5E5951',
+    shadow:'rgba(72,68,61,.88)', sheen:'rgba(248,244,236,.92)',
+    light:'rgba(255,250,238,.5)', weave:'#5E5951'
+  };
+  /* 生地B：ウルトラマリン（カーソルで現れる） */
+  const CLOTH_B = {
+    hi:'#5C6BD8', base:'#2C3AA8', lo:'#161D66', deep:'#0D1244',
+    shadow:'rgba(9,13,58,.9)', sheen:'rgba(146,163,255,.88)',
+    light:'rgba(120,145,255,.28)', weave:'#0B1040'
+  };
+
+  /* --- 7. LiquidReveal ---------------------------------------- */
+  const media = document.getElementById('heroMedia');
+  const baseImg = document.getElementById('heroBase');
+  const canvas = document.getElementById('heroCanvas');
+
+  function initLiquid(clothA, clothB){
+    baseImg.src = clothA.toDataURL('image/jpeg', 0.86);
+    if (reduce) { canvas.remove(); return; }
+
+    const ctx = canvas.getContext('2d');
+    const brushRadius = 143;
+    const decay = 0.016;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    let radius = brushRadius * dpr;
+
+    const cover = document.createElement('canvas');
+    const cctx = cover.getContext('2d');
+    const brush = document.createElement('canvas');
+    const bctx = brush.getContext('2d');
+
+    let points = [], last = null, idle = 0;
+
+    function resize(){
+      const r = media.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      radius = brushRadius * dpr;
+
+      /* object-fit: cover 相当で後発生地を敷き直す */
+      cover.width = canvas.width; cover.height = canvas.height;
+      const s = Math.max(cover.width / IMG_W, cover.height / IMG_H);
+      const w = IMG_W * s, h = IMG_H * s;
+      cctx.clearRect(0, 0, cover.width, cover.height);
+      cctx.drawImage(clothB, (cover.width - w) / 2, (cover.height - h) / 2, w, h);
+
+      const d = Math.ceil(radius * 2);
+      brush.width = brush.height = d;
+      points = []; last = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function stamp(x, y){
+      const d = brush.width, c = d / 2;
+      bctx.clearRect(0, 0, d, d);
+      bctx.globalCompositeOperation = 'source-over';
+      const g = bctx.createRadialGradient(c, c, 0, c, c, c);
+      g.addColorStop(0,   'rgba(255,255,255,1)');
+      g.addColorStop(.55, 'rgba(255,255,255,.82)');
+      g.addColorStop(1,   'rgba(255,255,255,0)');
+      bctx.fillStyle = g;
+      bctx.fillRect(0, 0, d, d);
+      bctx.globalCompositeOperation = 'source-in';
+      bctx.drawImage(cover, x - c, y - c, d, d, 0, 0, d, d);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(brush, x - c, y - c);
+    }
+
+    function tick(){
+      const drawing = points.length > 0;
+      if (drawing) idle = 0; else idle++;
+      if (idle > 121){ requestAnimationFrame(tick); return; }
+
+      const fade = drawing ? decay : Math.min(decay + idle * 0.004, 0.5);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = `rgba(0,0,0,${fade})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (drawing){
+        for (const p of points) stamp(p[0], p[1]);
+        points.length = 0;
+      } else if (idle === 120){
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      const x = (e.clientX - r.left) * dpr;
+      const y = (e.clientY - r.top) * dpr;
+      if (x < -radius || y < -radius || x > canvas.width + radius || y > canvas.height + radius){
+        last = null; return;
+      }
+      if (last){
+        const dx = x - last[0], dy = y - last[1];
+        const dist = Math.hypot(dx, dy);
+        const step = Math.max(radius * 0.3, 1);
+        const n = Math.min(Math.ceil(dist / step), 60);
+        for (let i = 1; i <= n; i++) points.push([last[0] + dx * (i / n), last[1] + dy * (i / n)]);
+      } else {
+        points.push([x, y]);
+      }
+      last = [x, y];
+    }, { passive: true });
+
+    new ResizeObserver(resize).observe(media);
+    resize();
+    requestAnimationFrame(tick);
+  }
+
+  /* --- 8. ヒーローカード（カルーセル） ------------------------ */
+  const CARD_ITEMS = [
+    { caption: 'The cloth',  title: 'Woven in Biella.' },
+    { caption: 'The cut',    title: 'Drafted by hand.' },
+    { caption: 'The finish', title: 'Sewn in Paris.' }
+  ];
+  const slot = document.getElementById('hcardSlot');
+  const dots = document.getElementById('hcardDots');
+  let cardIndex = 0, cardEl = null;
+
+  function renderDots(){
+    dots.innerHTML = CARD_ITEMS.map((_, i) => `<i class="${i === cardIndex ? 'on' : ''}"></i>`).join('');
+  }
+  function renderCard(dir){
+    const it = CARD_ITEMS[cardIndex];
+    const next = document.createElement('span');
+    next.className = 'hcard__item';
+    next.innerHTML = `<span class="hcard__cap">${it.caption}</span><span class="hcard__title">${it.title}</span>`;
+    if (cardEl && !reduce){
+      next.style.opacity = '0';
+      next.style.transform = `translateY(${-dir * 14}px)`;
+      slot.appendChild(next);
+      requestAnimationFrame(() => {
+        next.style.opacity = '1'; next.style.transform = 'none';
+        cardEl.style.opacity = '0'; cardEl.style.transform = `translateY(${dir * 14}px)`;
+      });
+      const out = cardEl;
+      setTimeout(() => out.remove(), 400);
+    } else {
+      slot.innerHTML = ''; slot.appendChild(next);
+    }
+    cardEl = next;
+    renderDots();
+  }
+  function step(d){ cardIndex = (cardIndex + d + CARD_ITEMS.length) % CARD_ITEMS.length; renderCard(d); }
+  renderCard(1);
+  document.getElementById('hcardRow').addEventListener('click', (e) => {
+    if (e.target.closest('#hcardPrev') || e.target.closest('#hcardNext')) return;
+    step(1);
+  });
+  document.getElementById('hcardNext').addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+  document.getElementById('hcardPrev').addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+
+  /* --- 9. 数字のカウントアップ -------------------------------- */
+  const counters = [...document.querySelectorAll('[data-count]')].map(el => ({
+    el, value: Number(el.getAttribute('data-count')), done: false
+  }));
+  let lastCount = 0;
+  function updateCounts(){
+    const now = performance.now();
+    if (now - lastCount < 30) return;
+    lastCount = now;
+    const vh = innerHeight;
+    counters.forEach(c => {
+      if (c.done) return;
+      const r = c.el.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, (vh - r.top) / (vh / 2 + r.height / 2)));
+      c.el.textContent = Math.round(p * c.value).toLocaleString('en-US');
+      if (p >= 1) c.done = true;
+    });
+  }
+  addEventListener('scroll', updateCounts, { passive: true });
+  updateCounts();
+
+  /* --- 10. メニューオーバーレイ ------------------------------- */
+  const nav = document.getElementById('nav');
+  function openNav(){
+    nav.classList.add('is-mounted');
+    requestAnimationFrame(() => nav.classList.add('is-open'));
+    stopScroll();
+    document.addEventListener('keydown', navKey);
+    nav.querySelector('.nav__close').focus();
+  }
+  function closeNav(){
+    nav.classList.remove('is-open');
+    document.removeEventListener('keydown', navKey);
+    setTimeout(() => nav.classList.remove('is-mounted'), reduce ? 0 : 450);
+    startScroll();
+  }
+  function navKey(e){ if (e.key === 'Escape') closeNav(); }
+  document.getElementById('menuOpen').addEventListener('click', openNav);
+  document.getElementById('menuClose').addEventListener('click', closeNav);
+
+  /* --- 11. 予約モーダル --------------------------------------- */
+  const modal = document.getElementById('modal');
+  const modalForm = document.getElementById('modalForm');
+  const submitLabel = document.getElementById('submitLabel');
+  let lastFocus = null;
+
+  function openModal(){
+    lastFocus = document.activeElement;
+    if (nav.classList.contains('is-open')) closeNav();
+    modal.classList.remove('is-done');
+    modal.classList.add('is-mounted');
+    requestAnimationFrame(() => modal.classList.add('is-open'));
+    stopScroll();
+    document.addEventListener('keydown', modalKey);
+    setTimeout(() => modalForm.querySelector('input')?.focus(), 120);
+  }
+  function closeModal(){
+    modal.classList.remove('is-open');
+    document.removeEventListener('keydown', modalKey);
+    setTimeout(() => {
+      modal.classList.remove('is-mounted');
+      modalForm.reset();
+      modal.classList.remove('is-done');
+      submitLabel.textContent = 'Request a fitting';
+    }, reduce ? 0 : 400);
+    startScroll();
+    lastFocus?.focus?.();
+  }
+  function modalKey(e){ if (e.key === 'Escape') closeModal(); }
+
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalDoneClose').addEventListener('click', closeModal);
+  modalForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    /* 送信はスタブ：ネットワークには出さない */
+    submitLabel.textContent = 'Sending…';
+    setTimeout(() => modal.classList.add('is-done'), 700);
+  });
+
+  /* --- 12. ルーティング --------------------------------------- */
+  document.querySelectorAll('[data-modal]').forEach(el => el.addEventListener('click', openModal));
+  document.querySelectorAll('[data-scroll]').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.getAttribute('data-scroll');
+      if (nav.classList.contains('is-open')) closeNav();
+      setTimeout(() => scrollToId(id), nav.classList.contains('is-mounted') ? 260 : 0);
+    });
+  });
+
+  /* --- 13. ローダー ------------------------------------------- */
+  const loader = document.getElementById('loader');
+  const fill = document.getElementById('loaderFill');
+  const count = document.getElementById('loaderCount');
+  const FILL_MS = 1300;
+  stopScroll();
+
+  const easeInOutCubic = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  function finishLoader(){
+    loader.classList.add('is-out');
+    const done = () => {
+      loader.remove();
+      startScroll();
+      releaseGated();
+    };
+    if (reduce) done(); else setTimeout(done, 800);
+  }
+
+  function runLoader(){
+    const t0 = performance.now();
+    const frame = (t) => {
+      const p = Math.min((t - t0) / FILL_MS, 1);
+      const v = Math.round(easeInOutCubic(p) * 100);
+      fill.style.width = v + '%';
+      count.textContent = String(v).padStart(3, '0');
+      if (p < 1) requestAnimationFrame(frame);
+      else finishLoader();
+    };
+    requestAnimationFrame(frame);
+  }
+
+  /* ローダー表示中に生地を生成しておく */
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const a = makeCloth(CLOTH_A);
+      const b = makeCloth(CLOTH_B);
+      initLiquid(a, b);
+    }, 0);
+  });
+  runLoader();
+  </script>
+</body>
+</html>
